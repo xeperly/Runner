@@ -8,7 +8,7 @@ let old = { keywords: [], msn: [] };
 try { old = JSON.parse(fs.readFileSync("data.json", "utf8")); } catch {}
 
 const get = async (u, h = {}) => {
-  const r = await fetch(u, { headers: { ...UA, ...h } });
+  const r = await fetch(u, { headers: { ...UA, ...h }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error(r.status + " " + u);
   return r.text();
 };
@@ -102,8 +102,9 @@ async function msn(keys) {
   const extra = ["ramalan zodiak hari ini", "harga emas hari ini", "jadwal pertandingan hari ini", "berita terbaru hari ini", "gosip artis hari ini", "berita teknologi terbaru", "tips kesehatan", "berita olahraga terkini", "harga bbm dan sembako", "info cuaca hari ini", "berita ekonomi terbaru"];
   const qs = [...extra, ...keys.slice(0, 40)];
   const found = new Map();
+  const batas = Date.now() + 8 * 60000;
   for (const k of qs) {
-    if ([...found.values()].filter((l) => l.includes("ocid=")).length >= 40) break;
+    if ([...found.values()].filter((l) => l.includes("ocid=")).length >= 40 || Date.now() > batas) break;
     const q = encodeURIComponent(k);
     const q2 = encodeURIComponent(k + " msn");
     for (const [name, u] of [
